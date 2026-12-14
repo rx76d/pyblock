@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyBlock v1 - Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>PyBlock <small>v1.0-alpha</small></h1>
+  </header>
+
+  <main class="container">
+    <aside class="panel toolbox">
+      <h2>Toolbox</h2>
+      <button class="block-btn" onclick="addBlock('print')">+ Print</button>
+      <button class="block-btn" onclick="addBlock('var')">+ Variable</button>
+    </aside>
+
+    <section class="panel workspace">
+      <h2>Workspace</h2>
+      <div id="workspace-list">
+        <p class="empty-hint">Click a block in the toolbox to add it here.</p>
+      </div>
+    </section>
+
+    <section class="panel code-panel">
+      <h2>main.py</h2>
+      <pre id="code-output"># Your Python code will appear here</pre>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
