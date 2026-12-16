@@ -1,82 +1,169 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PyBlock</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#111827">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="description" content="A powerful web-based tool to learn and build Python using visual blocks without installation.">
+    <meta name="author" content="rx76d">
+    <meta name="description" content="A powerful web-based tool to learn and build Python using visual blocks without installation.">
+    <title>PyBlock</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js"></script>
+    <script src="https://bernardo-castilho.github.io/DragDropTouch/DragDropTouch.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+
+        <link rel="stylesheet" href="styles.css">
 </head>
-<body class="bg-gray-100 text-gray-800 h-screen flex flex-col">
-  <header class="bg-gray-900 text-white border-b border-gray-800 px-5 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <span class="text-xl font-bold text-indigo-400">PyBlock</span>
-    </div>
-    <div class="flex items-center gap-3 text-sm">
-      <button id="mode-toggle" onclick="toggleMode()" class="px-3 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-medium">
-         Student
-      </button>
-      <button id="run-btn" onclick="runPython()" class="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold disabled:opacity-50" disabled>
-        ⏳ Loading Python...
-      </button>
-    </div>
-  </header>
+<body class="h-[100dvh] flex flex-col font-sans text-gray-j800 overflow-hidden bg-gray-900">
 
-  <main class="flex-1 grid grid-cols-12 gap-3 p-3 overflow-hidden">
-    <aside class="col-span-3 bg-white border border-gray-200 shadow-sm rounded-lg p-3 overflow-y-auto space-y-4">
-      <div>
-        <h3 class="text-xs font-semibold uppercase text-gray-500 mb-2">I/O</h3>
-        <div class="space-y-1.5">
-          <button onclick="addBlock('print')" class="w-full text-left px-3 py-2 rounded bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-900 text-sm font-medium" data-label-student="Print Message" data-label-dev="print()">Print Message</button>
-          <button onclick="addBlock('input')" class="w-full text-left px-3 py-2 rounded bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-900 text-sm font-medium" data-label-student="Ask User" data-label-dev="input()">Ask User</button>
+    <header class="bg-gray-900 text-white p-2 md:p-3 shadow-lg flex justify-between items-center z-30 h-auto min-h-[3.5rem] shrink-0 safe-area-top">
+        <div class="flex items-center gap-2 md:gap-3">
+            <div class="bg-indigo-600 p-1.5 rounded">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+            </div>
+            <h1 class="text-sm md:text-md font-bold tracking-wide leading-tight">PyBlock <span class="hidden sm:inline text-xs text-indigo-400 font-normal">Builder</span></h1>
         </div>
-      </div>
-
-      <div>
-        <h3 class="text-xs font-semibold uppercase text-gray-500 mb-2">Data</h3>
-        <div class="space-y-1.5">
-          <button onclick="addBlock('var')" class="w-full text-left px-3 py-2 rounded bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-900 text-sm font-medium" data-label-student="Set Variable" data-label-dev="var = value">Set Variable</button>
-          <button onclick="addBlock('list')" class="w-full text-left px-3 py-2 rounded bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-900 text-sm font-medium" data-label-student="Create List" data-label-dev="list = [...]">Create List</button>
+        <div class="flex gap-1.5 md:gap-2">
+            <button id="run-btn" onclick="runPython()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-1.5 rounded text-[10px] md:text-xs font-bold flex items-center gap-1 transition shadow-md border border-indigo-500">Run</button>
+            <div class="h-6 w-px bg-gray-700 mx-0.5"></div>
+            <button onclick="downloadCode()" class="bg-green-600 hover:bg-green-700 text-white px-2 py-1.5 rounded text-[10px] md:text-xs font-medium flex items-center gap-1 transition">.py</button>
+            <button onclick="resetWorkspace()" class="bg-gray-700 hover:bg-gray-600 text-white px-2 py-1.5 rounded text-[10px] md:text-xs font-medium transition">Clear</button>
+            <a href="https://github.com/rx76d" target="_blank" title="Visit Author's GitHub" class="text-gray-400 hover:text-white transition p-1.5 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path></svg>
+            </a>
         </div>
-      </div>
+    </header>
 
-      <div>
-        <h3 class="text-xs font-semibold uppercase text-gray-500 mb-2">Flow & Functions</h3>
-        <div class="space-y-1.5">
-          <button onclick="addBlock('if')" class="w-full text-left px-3 py-2 rounded bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-900 text-sm font-medium" data-label-student="If Condition" data-label-dev="if condition:">If Condition</button>
-          <button onclick="addBlock('for')" class="w-full text-left px-3 py-2 rounded bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-900 text-sm font-medium" data-label-student="Repeat N Times" data-label-dev="for i in range(n):">Repeat N Times</button>
-          <button onclick="addBlock('def')" class="w-full text-left px-3 py-2 rounded bg-pink-50 border border-pink-200 hover:bg-pink-100 text-pink-900 text-sm font-medium" data-label-student="Define Function" data-label-dev="def func():">Define Function</button>
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden relative bg-gray-100">
+
+        <aside id="mobile-toolbox" class="hidden lg:flex w-full lg:w-64 bg-white shadow-xl z-20 flex-col border-r border-gray-200 shrink-0 h-full absolute lg:relative top-0 left-0">
+
+            <div class="p-2 border-b border-gray-100">
+                <div class="relative">
+                    <input type="text" id="search-box" onkeyup="filterBlocks()" placeholder="Search blocks..." class="w-full pl-7 pr-2 py-1 text-xs border border-gray-300 rounded bg-gray-50 focus:border-indigo-500">
+                    <svg class="w-3 h-3 text-gray-400 absolute left-2 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+            </div>
+
+            <div class="p-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                <span id="mode-label" class="text-[10px] font-bold text-indigo-600 uppercase tracking-widest">Student Mode</span>
+                <div class="flex items-center bg-gray-200 rounded-full p-1 cursor-pointer select-none shadow-inner" onclick="toggleMode()">
+                    <div id="mode-basic" class="p-1 rounded-full bg-white shadow-sm text-indigo-600 transition-all duration-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg></div>
+                    <div id="mode-advanced" class="p-1 rounded-full text-gray-400 transition-all duration-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg></div>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3 space-y-2 custom-scrollbar pb-24 lg:pb-4" id="toolbox-container">
+                <div class="toolbox-category">
+                    <div class="text-[10px] font-bold text-gray-300 uppercase mt-1 mb-1">I/O & Vars</div>
+                    <button onclick="addBlock('print', null, 'children', null, event)" data-type="print" class="toolbox-btn border-blue-500 bg-blue-50 text-blue-900"></button>
+                    <button onclick="addBlock('input', null, 'children', null, event)" data-type="input" class="toolbox-btn border-blue-500 bg-blue-50 text-blue-900"></button>
+                    <button onclick="addBlock('variable', null, 'children', null, event)" data-type="variable" class="toolbox-btn border-orange-500 bg-orange-50 text-orange-900"></button>
+                    <button onclick="addBlock('f_string', null, 'children', null, event)" data-type="f_string" class="toolbox-btn border-blue-600 bg-blue-50 text-blue-900"></button>
+                </div>
+                <div class="toolbox-category">
+                    <div class="text-[10px] font-bold text-gray-300 uppercase mt-2 mb-1">Flow Control</div>
+                    <button onclick="addBlock('if', null, 'children', null, event)" data-type="if" class="toolbox-btn border-green-500 bg-green-50 text-green-900"></button>
+                    <button onclick="addBlock('loop', null, 'children', null, event)" data-type="loop" class="toolbox-btn border-yellow-500 bg-yellow-50 text-yellow-900"></button>
+                    <button onclick="addBlock('while', null, 'children', null, event)" data-type="while" class="toolbox-btn border-red-500 bg-red-50 text-red-900"></button>
+                    <button onclick="addBlock('compare', null, 'children', null, event)" data-type="compare" class="toolbox-btn border-green-600 bg-green-50 text-green-900"></button>
+                    <button onclick="addBlock('logic_op', null, 'children', null, event)" data-type="logic_op" class="toolbox-btn border-green-700 bg-green-50 text-green-900"></button>
+                </div>
+                <div class="toolbox-category">
+                    <div class="text-[10px] font-bold text-gray-300 uppercase mt-2 mb-1">Lists & Dicts</div>
+                    <button onclick="addBlock('list_create', null, 'children', null, event)" data-type="list_create" class="toolbox-btn border-indigo-500 bg-indigo-50 text-indigo-900"></button>
+                    <button onclick="addBlock('list_append', null, 'children', null, event)" data-type="list_append" class="toolbox-btn border-indigo-400 bg-indigo-50 text-indigo-900"></button>
+                    <button onclick="addBlock('list_remove', null, 'children', null, event)" data-type="list_remove" class="toolbox-btn border-indigo-400 bg-indigo-50 text-indigo-900"></button>
+                    <button onclick="addBlock('list_get', null, 'children', null, event)" data-type="list_get" class="toolbox-btn border-indigo-400 bg-indigo-50 text-indigo-900"></button>
+                    <button onclick="addBlock('dict_create', null, 'children', null, event)" data-type="dict_create" class="toolbox-btn border-violet-500 bg-violet-50 text-violet-900"></button>
+                    <button onclick="addBlock('dict_get', null, 'children', null, event)" data-type="dict_get" class="toolbox-btn border-violet-400 bg-violet-50 text-violet-900"></button>
+                </div>
+                <div class="toolbox-category">
+                    <div class="text-[10px] font-bold text-gray-300 uppercase mt-2 mb-1">Data & Math</div>
+                    <button onclick="addBlock('math', null, 'children', null, event)" data-type="math" class="toolbox-btn border-purple-500 bg-purple-50 text-purple-900"></button>
+                    <button onclick="addBlock('random', null, 'children', null, event)" data-type="random" class="toolbox-btn border-purple-400 bg-purple-50 text-purple-900"></button>
+                    <button onclick="addBlock('str_len', null, 'children', null, event)" data-type="str_len" class="toolbox-btn border-gray-500 bg-gray-100 text-gray-900"></button>
+                    <button onclick="addBlock('str_case', null, 'children', null, event)" data-type="str_case" class="toolbox-btn border-gray-500 bg-gray-100 text-gray-900"></button>
+                </div>
+                <div class="toolbox-category">
+                    <div class="text-[10px] font-bold text-gray-300 uppercase mt-2 mb-1">Advanced</div>
+                    <button onclick="addBlock('function_def', null, 'children', null, event)" data-type="function_def" class="toolbox-btn border-cyan-600 bg-cyan-50 text-cyan-900"></button>
+                    <button onclick="addBlock('return', null, 'children', null, event)" data-type="return" class="toolbox-btn border-cyan-700 bg-cyan-50 text-cyan-900"></button>
+                    <button onclick="addBlock('try_except', null, 'children', null, event)" data-type="try_except" class="toolbox-btn border-rose-500 bg-rose-50 text-rose-900"></button>
+                    <button onclick="addBlock('class_def', null, 'children', null, event)" data-type="class_def" class="toolbox-btn border-slate-600 bg-slate-100 text-slate-900"></button>
+                    <button onclick="addBlock('import_lib', null, 'children', null, event)" data-type="import_lib" class="toolbox-btn border-pink-500 bg-pink-50 text-pink-900"></button>
+                    <button onclick="addBlock('pip_install', null, 'children', null, event)" data-type="pip_install" class="toolbox-btn border-pink-600 bg-pink-100 text-pink-900"></button>
+                </div>
+            </div>
+        </aside>
+
+        <section id="mobile-workspace" class="flex-1 bg-grid-pattern p-6 overflow-y-auto relative shadow-inner w-full h-full pb-24 lg:pb-6">
+            <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 pointer-events-none z-0 select-none">
+                <div class="bg-white p-4 rounded-2xl shadow-sm mb-3 border border-gray-100">
+                    <svg class="w-10 h-10 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                </div>
+                <p class="text-sm font-bold text-gray-400">Workspace Ready</p>
+                <p class="text-xs text-gray-300 mt-1">Drag using the 8 dots (⋮⋮).</p>
+            </div>
+            <div id="workspace" class="relative z-10 space-y-2 min-h-[600px] pb-40 max-w-3xl mx-auto"></div>
+        </section>
+
+        <aside id="mobile-code" class="hidden lg:flex w-full lg:w-[400px] bg-[#1e1e1e] text-gray-300 flex-col border-l border-gray-800 shadow-2xl z-20 shrink-0 h-full absolute lg:relative top-0 right-0">
+            <div class="flex-1 flex flex-col min-h-0" id="code-container">
+                <div class="p-2 bg-[#252526] border-b border-[#333] flex justify-between items-center shrink-0">
+                    <div class="flex items-center gap-2 px-2">
+                        <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+                        <span class="font-mono text-[10px] text-gray-400 uppercase tracking-wider">main.py</span>
+                    </div>
+                    <button id="copy-btn" onclick="copyCode()" class="text-[10px] bg-[#333] hover:bg-[#444] border border-transparent px-2 py-1 rounded text-gray-300 transition-all duration-200 flex items-center justify-center min-w-[50px]">Copy</button>
+                </div>
+                <div class="flex-1 relative overflow-hidden">
+                    <div class="flex h-full font-mono text-xs">
+                        <div class="w-8 bg-[#1e1e1e] text-gray-600 text-right pr-2 pt-4 select-none border-r border-[#333] leading-6 opacity-50" id="line-numbers">1</div>
+                        <pre class="flex-1 p-4 overflow-auto leading-6 custom-scrollbar outline-none"><code id="python-code"># Code...</code></pre>
+                    </div>
+                </div>
+            </div>
+            <div id="resizer" onmousedown="startResize(event)" class="hidden lg:flex">
+                <button onclick="toggleConsole()" class="text-gray-500 hover:text-white focus:outline-none" id="console-toggle-btn">▼</button>
+            </div>
+            <div id="console-area" class="bg-black flex flex-col shrink-0 border-t border-gray-700 transition-all h-48 lg:h-[200px] pb-20 lg:pb-0">
+                <div class="flex justify-between items-center p-2 bg-gray-800 text-[10px] uppercase tracking-wider font-bold text-gray-400 select-none shrink-0">
+                    <span>Terminal Output</span>
+                    <button onclick="clearConsole()" class="hover:text-white transition">Clear</button>
+                </div>
+                <div class="flex-1 p-2 overflow-auto custom-scrollbar font-mono text-xs text-green-400 flex flex-col" id="console-scroll">
+                    <pre id="console-output" class="whitespace-pre-wrap break-words flex-1"></pre>
+                    <div id="input-line" class="hidden flex items-center border-t border-gray-800 pt-1 mt-1">
+                        <span class="text-blue-400 mr-1 font-bold">>_</span>
+                        <input type="text" id="term-input" class="term-input" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <nav class="lg:hidden bg-white border-t border-gray-200 flex justify-around items-center h-auto shrink-0 z-50 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] fixed bottom-0 w-full safe-area-bottom">
+        <div class="flex justify-around w-full h-14">
+            <button onclick="switchMobileTab('toolbox')" id="tab-toolbox" class="flex flex-col items-center justify-center w-full h-full text-gray-500 active:bg-gray-50">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6z"></path></svg>
+                <span class="text-[10px] font-semibold">Toolbox</span>
+            </button>
+            <button onclick="switchMobileTab('workspace')" id="tab-workspace" class="flex flex-col items-center justify-center w-full h-full text-indigo-600 mobile-tab-active">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                <span class="text-[10px] font-semibold">Board</span>
+            </button>
+            <button onclick="switchMobileTab('code')" id="tab-code" class="flex flex-col items-center justify-center w-full h-full text-gray-500 active:bg-gray-50">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                <span class="text-[10px] font-semibold">Code</span>
+            </button>
         </div>
-      </div>
-    </aside>
+    </nav>
 
-    <section class="col-span-5 bg-white border border-gray-200 shadow-sm rounded-lg p-3 flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="text-xs font-semibold uppercase text-gray-500">Workspace</h2>
-        <button onclick="clearWorkspace()" class="text-xs text-rose-600 hover:underline">Clear</button>
-      </div>
-      <div id="workspace-list" class="flex-1 overflow-y-auto space-y-2"></div>
-    </section>
-
-    <section class="col-span-4 flex flex-col gap-3 overflow-hidden">
-      <div class="flex-1 bg-white border border-gray-200 shadow-sm rounded-lg p-3 flex flex-col overflow-hidden">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-semibold uppercase text-gray-500">main.py</h2>
-          <button onclick="copyCode()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 px-2 py-1 rounded">Copy</button>
-        </div>
-        <pre id="code-output" class="flex-1 bg-gray-900 p-3 rounded text-sm font-mono text-sky-300 overflow-auto"></pre>
-      </div>
-
-      <div class="h-48 bg-white border border-gray-200 shadow-sm rounded-lg p-3 flex flex-col overflow-hidden">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-semibold uppercase text-gray-500">Terminal</h2>
-          <button onclick="clearTerminal()" class="text-xs text-gray-500 hover:underline">Clear</button>
-        </div>
-        <pre id="terminal-output" class="flex-1 bg-gray-950 p-2.5 rounded text-xs font-mono text-emerald-400 overflow-auto"></pre>
-      </div>
-    </section>
-  </main>
-
-  <script src="script.js"></script>
+        <script src="script.js"></script>
 </body>
 </html>
