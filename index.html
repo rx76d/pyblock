@@ -3,31 +3,77 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PyBlock v1 - Prototype</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>PyBlock</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
 </head>
-<body>
-  <header>
-    <h1>PyBlock <small>v1.0-alpha</small></h1>
+<body class="bg-gray-100 text-gray-800 h-screen flex flex-col">
+  <header class="bg-gray-900 text-white border-b border-gray-800 px-5 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <span class="text-xl font-bold text-indigo-400">PyBlock</span>
+    </div>
+    <div class="flex items-center gap-3 text-sm">
+      <button id="mode-toggle" onclick="toggleMode()" class="px-3 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-medium">
+         Student
+      </button>
+      <button id="run-btn" onclick="runPython()" class="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold disabled:opacity-50" disabled>
+        ⏳ Loading Python...
+      </button>
+    </div>
   </header>
 
-  <main class="container">
-    <aside class="panel toolbox">
-      <h2>Toolbox</h2>
-      <button class="block-btn" onclick="addBlock('print')">+ Print</button>
-      <button class="block-btn" onclick="addBlock('var')">+ Variable</button>
+  <main class="flex-1 grid grid-cols-12 gap-3 p-3 overflow-hidden">
+    <aside class="col-span-3 bg-white border border-gray-200 shadow-sm rounded-lg p-3 overflow-y-auto space-y-4">
+      <div>
+        <h3 class="text-xs font-semibold uppercase text-gray-500 mb-2">I/O</h3>
+        <div class="space-y-1.5">
+          <button onclick="addBlock('print')" class="w-full text-left px-3 py-2 rounded bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-900 text-sm font-medium" data-label-student="Print Message" data-label-dev="print()">Print Message</button>
+          <button onclick="addBlock('input')" class="w-full text-left px-3 py-2 rounded bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-900 text-sm font-medium" data-label-student="Ask User" data-label-dev="input()">Ask User</button>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-semibold uppercase text-gray-500 mb-2">Data</h3>
+        <div class="space-y-1.5">
+          <button onclick="addBlock('var')" class="w-full text-left px-3 py-2 rounded bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-900 text-sm font-medium" data-label-student="Set Variable" data-label-dev="var = value">Set Variable</button>
+          <button onclick="addBlock('list')" class="w-full text-left px-3 py-2 rounded bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-900 text-sm font-medium" data-label-student="Create List" data-label-dev="list = [...]">Create List</button>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-semibold uppercase text-gray-500 mb-2">Flow & Functions</h3>
+        <div class="space-y-1.5">
+          <button onclick="addBlock('if')" class="w-full text-left px-3 py-2 rounded bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-900 text-sm font-medium" data-label-student="If Condition" data-label-dev="if condition:">If Condition</button>
+          <button onclick="addBlock('for')" class="w-full text-left px-3 py-2 rounded bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-900 text-sm font-medium" data-label-student="Repeat N Times" data-label-dev="for i in range(n):">Repeat N Times</button>
+          <button onclick="addBlock('def')" class="w-full text-left px-3 py-2 rounded bg-pink-50 border border-pink-200 hover:bg-pink-100 text-pink-900 text-sm font-medium" data-label-student="Define Function" data-label-dev="def func():">Define Function</button>
+        </div>
+      </div>
     </aside>
 
-    <section class="panel workspace">
-      <h2>Workspace</h2>
-      <div id="workspace-list">
-        <p class="empty-hint">Click a block in the toolbox to add it here.</p>
+    <section class="col-span-5 bg-white border border-gray-200 shadow-sm rounded-lg p-3 flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xs font-semibold uppercase text-gray-500">Workspace</h2>
+        <button onclick="clearWorkspace()" class="text-xs text-rose-600 hover:underline">Clear</button>
       </div>
+      <div id="workspace-list" class="flex-1 overflow-y-auto space-y-2"></div>
     </section>
 
-    <section class="panel code-panel">
-      <h2>main.py</h2>
-      <pre id="code-output"># Your Python code will appear here</pre>
+    <section class="col-span-4 flex flex-col gap-3 overflow-hidden">
+      <div class="flex-1 bg-white border border-gray-200 shadow-sm rounded-lg p-3 flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-semibold uppercase text-gray-500">main.py</h2>
+          <button onclick="copyCode()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 px-2 py-1 rounded">Copy</button>
+        </div>
+        <pre id="code-output" class="flex-1 bg-gray-900 p-3 rounded text-sm font-mono text-sky-300 overflow-auto"></pre>
+      </div>
+
+      <div class="h-48 bg-white border border-gray-200 shadow-sm rounded-lg p-3 flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-semibold uppercase text-gray-500">Terminal</h2>
+          <button onclick="clearTerminal()" class="text-xs text-gray-500 hover:underline">Clear</button>
+        </div>
+        <pre id="terminal-output" class="flex-1 bg-gray-950 p-2.5 rounded text-xs font-mono text-emerald-400 overflow-auto"></pre>
+      </div>
     </section>
   </main>
 
